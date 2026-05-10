@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "context-engineering"
+version = "0.1.0"
+description = "Four-layer context-aware AI assistant: Memory · Retrieval · Tools · State"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic>=0.40.0",
+    "fastapi>=0.111.0",
+    "uvicorn[standard]>=0.30.0",
+    "click>=8.1.7",
+    "rich>=13.7.0",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0",
+]
+
+[project.scripts]
+context-eng = "context_eng.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/context_eng"]

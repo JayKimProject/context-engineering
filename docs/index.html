@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Context Engineering</title>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --border: #1e1e2e;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --accent3: #10b981;
+      --accent4: #f59e0b;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --code-bg: #1e1e2e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; line-height: 1.6; }
+
+    /* Header */
+    header {
+      padding: 80px 24px 60px;
+      text-align: center;
+      background: radial-gradient(ellipse at 50% 0%, rgba(124,58,237,0.15) 0%, transparent 70%);
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(124,58,237,0.15); border: 1px solid rgba(124,58,237,0.4);
+      border-radius: 999px; padding: 4px 14px; font-size: 12px; color: #a78bfa;
+      margin-bottom: 24px; text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; margin-bottom: 16px;
+         background: linear-gradient(135deg, #a78bfa 0%, #06b6d4 100%);
+         -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .subtitle { font-size: 1.1rem; color: var(--muted); max-width: 560px; margin: 0 auto 36px; }
+    .cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 22px; border-radius: 8px; font-size: 14px; font-weight: 600;
+      text-decoration: none; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #6d28d9; transform: translateY(-1px); }
+    .btn-outline { border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--accent); color: #a78bfa; }
+
+    /* Architecture diagram */
+    .arch { max-width: 860px; margin: 60px auto; padding: 0 24px; }
+    .arch h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 32px; text-align: center; }
+    .diagram {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 40px; display: flex; flex-direction: column; align-items: center; gap: 0;
+    }
+    .diag-box {
+      padding: 12px 28px; border-radius: 10px; font-weight: 600; font-size: 14px;
+      text-align: center; width: 200px;
+    }
+    .diag-user { background: rgba(100,116,139,0.2); border: 1px solid #475569; color: var(--text); }
+    .diag-orch { background: rgba(124,58,237,0.2); border: 1px solid var(--accent); color: #a78bfa; width: 240px; }
+    .diag-llm  { background: rgba(6,182,212,0.15); border: 1px solid var(--accent2); color: var(--accent2); }
+    .diag-arrow { color: var(--muted); font-size: 20px; margin: 4px 0; }
+    .layers-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; margin: 20px 0;
+    }
+    .layer-card {
+      border-radius: 10px; padding: 16px 12px; text-align: center; border: 1px solid;
+    }
+    .layer-memory   { background: rgba(124,58,237,0.1);  border-color: rgba(124,58,237,0.4); }
+    .layer-retrieval{ background: rgba(6,182,212,0.1);   border-color: rgba(6,182,212,0.4); }
+    .layer-tools    { background: rgba(16,185,129,0.1);  border-color: rgba(16,185,129,0.4); }
+    .layer-state    { background: rgba(245,158,11,0.1);  border-color: rgba(245,158,11,0.4); }
+    .layer-card .icon { font-size: 22px; margin-bottom: 6px; }
+    .layer-card .name { font-weight: 700; font-size: 13px; }
+    .layer-card .pct  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Features */
+    .features { max-width: 860px; margin: 0 auto 60px; padding: 0 24px; }
+    .features h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 28px; text-align: center; }
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+      transition: border-color 0.2s;
+    }
+    .feature-card:hover { border-color: var(--accent); }
+    .feature-card .fi { font-size: 24px; margin-bottom: 10px; }
+    .feature-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .feature-card p  { font-size: 13px; color: var(--muted); }
+
+    /* Install */
+    .install { max-width: 700px; margin: 0 auto 60px; padding: 0 24px; }
+    .install h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 24px; text-align: center; }
+    pre {
+      background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px 24px; font-family: 'JetBrains Mono', 'Fira Code', monospace; font-size: 13px;
+      overflow-x: auto; line-height: 1.7; color: #cdd6f4;
+    }
+    .cm { color: #6c7086; }
+    .kw { color: #cba6f7; }
+    .st { color: #a6e3a1; }
+
+    /* Budget table */
+    .budget { max-width: 700px; margin: 0 auto 60px; padding: 0 24px; }
+    .budget h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 24px; text-align: center; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 12px; overflow: hidden; }
+    th { background: var(--border); padding: 12px 16px; text-align: left; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    td { padding: 12px 16px; font-size: 14px; border-top: 1px solid var(--border); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+    .dot-m { background: #7c3aed; } .dot-r { background: #06b6d4; } .dot-t { background: #10b981; } .dot-s { background: #f59e0b; } .dot-res { background: #475569; }
+
+    footer { text-align: center; padding: 40px 24px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); }
+    footer a { color: #a78bfa; text-decoration: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="badge">🧠 Context Engineering</div>
+  <h1>Treat Context as a<br>Finite Resource</h1>
+  <p class="subtitle">A four-layer context-aware AI assistant — Memory, Retrieval, Tools, and State — orchestrated within a token budget.</p>
+  <div class="cta-row">
+    <a href="https://github.com/JayKimProject/context-engineering" class="btn btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <a href="https://jaykimproject.github.io" class="btn btn-outline">← All Projects</a>
+  </div>
+</header>
+
+<!-- Architecture Diagram -->
+<section class="arch">
+  <h2>How It Works</h2>
+  <div class="diagram">
+    <div class="diag-box diag-user">User Query</div>
+    <div class="diag-arrow">↓</div>
+    <div class="diag-box diag-orch">Context Orchestrator</div>
+    <div class="diag-arrow">↓</div>
+    <div class="layers-row">
+      <div class="layer-card layer-memory">
+        <div class="icon">🧠</div>
+        <div class="name">Memory</div>
+        <div class="pct">20% budget</div>
+      </div>
+      <div class="layer-card layer-retrieval">
+        <div class="icon">🔍</div>
+        <div class="name">Retrieval</div>
+        <div class="pct">35% budget</div>
+      </div>
+      <div class="layer-card layer-tools">
+        <div class="icon">🔧</div>
+        <div class="name">Tools</div>
+        <div class="pct">5% budget</div>
+      </div>
+      <div class="layer-card layer-state">
+        <div class="icon">📋</div>
+        <div class="name">State</div>
+        <div class="pct">10% budget</div>
+      </div>
+    </div>
+    <div class="diag-arrow">↓ Context Window assembles &amp; compresses</div>
+    <div class="diag-box diag-llm">Claude (LLM)</div>
+    <div class="diag-arrow">↓</div>
+    <div class="diag-box diag-user">Answer / Action</div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features">
+  <h2>What's Inside</h2>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="fi">🧠</div>
+      <h3>Three-Tier Memory</h3>
+      <p>Short-term ring buffer, long-term SQLite facts, and episodic session summaries — recalled by keyword search.</p>
+    </div>
+    <div class="feature-card">
+      <div class="fi">🔍</div>
+      <h3>Hybrid BM25 + TF-IDF</h3>
+      <p>Local retrieval with no embedding API. Reciprocal rank fusion blends two scoring signals. Optional Claude reranking.</p>
+    </div>
+    <div class="feature-card">
+      <div class="fi">🔧</div>
+      <h3>Built-in Tools</h3>
+      <p>Calculator (safe AST eval), current time, knowledge search, and fact storage — all callable by Claude.</p>
+    </div>
+    <div class="feature-card">
+      <div class="fi">📋</div>
+      <h3>Session State</h3>
+      <p>Tracks active tasks, user preferences, a scratchpad, and turn count — fed into every prompt.</p>
+    </div>
+    <div class="feature-card">
+      <div class="fi">⚖️</div>
+      <h3>Budget Manager</h3>
+      <p>Each layer has a token budget. Layers that overflow are auto-compressed with Claude Haiku — no truncation artifacts.</p>
+    </div>
+    <div class="feature-card">
+      <div class="fi">🚀</div>
+      <h3>FastAPI + CLI</h3>
+      <p>HTTP server with Swagger docs, interactive chat CLI, bulk ingest command, and scripted demo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Budget Table -->
+<section class="budget">
+  <h2>Context Budget</h2>
+  <table>
+    <thead><tr><th>Layer</th><th>Tokens</th><th>% of Budget</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><span class="dot dot-m"></span>Memory</td><td>1,600</td><td>20%</td><td>History, facts, episodes</td></tr>
+      <tr><td><span class="dot dot-r"></span>Retrieval</td><td>2,800</td><td>35%</td><td>Relevant document chunks</td></tr>
+      <tr><td><span class="dot dot-t"></span>Tools</td><td>400</td><td>5%</td><td>Tool manifest</td></tr>
+      <tr><td><span class="dot dot-s"></span>State</td><td>800</td><td>10%</td><td>Session context</td></tr>
+      <tr><td><span class="dot dot-res"></span>Reserved</td><td>2,400</td><td>30%</td><td>User turn + LLM reply</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Install -->
+<section class="install">
+  <h2>Quick Start</h2>
+  <pre><span class="cm"># Install</span>
+pip install -e .
+cp .env.example .env   <span class="cm"># set ANTHROPIC_API_KEY</span>
+
+<span class="cm"># Chat</span>
+context-eng chat
+
+<span class="cm"># Chat with documents</span>
+context-eng chat <span class="kw">--ingest</span> notes.txt
+
+<span class="cm"># Run demo</span>
+context-eng demo
+
+<span class="cm"># HTTP API</span>
+context-eng serve
+<span class="st"># → http://localhost:8000/docs</span></pre>
+</section>
+
+<footer>
+  Built by <a href="https://jaykimproject.github.io">Jay Kim</a> ·
+  <a href="https://github.com/JayKimProject/context-engineering">GitHub</a>
+</footer>
+
+</body>
+</html>
